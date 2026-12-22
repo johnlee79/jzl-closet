@@ -110,7 +110,7 @@ def silent_night():
 
 # ── 징글벨 (4/4, C장조) ────────────────────────────────────
 def jingle_bells():
-    beat = 60 / 108
+    beat = 60 / 120
     verse = [('G4', 1), ('E5', 1), ('D5', 1), ('C5', 1), ('G4', 3), ('G4', .5), ('G4', .5),
              ('G4', 1), ('E5', 1), ('D5', 1), ('C5', 1), ('A4', 4),
              ('A4', 1), ('F5', 1), ('E5', 1), ('D5', 1), ('B4', 4),
@@ -129,17 +129,18 @@ def jingle_bells():
     tri = {'C': ('C3', ('E4', 'G4')), 'F': ('F3', ('F4', 'A4')), 'G': ('G3', ('D4', 'B4'))}
     ev, bells = [], []
     t = 0.0
-    for mel, chs in ((verse, verse_ch), (chorus, chorus_ch), (chorus, chorus_ch)):
-        m, end = seq(mel, beat, t, vel=1.0, octave=1)
+    # 다들 아는 「징글벨 징글벨」부터 시작합니다. (후렴 → 1절 → 후렴 → 후렴)
+    for mel, chs in ((chorus, chorus_ch), (verse, verse_ch), (chorus, chorus_ch), (chorus, chorus_ch)):
+        m, end = seq(mel, beat, t, vel=1.0, octave=0)
         ev += m
         for i, c in enumerate(chs):
             b0 = t + i * 4 * beat
             root, up = tri[c]
             for k in (0, 2):
-                ev.append((b0 + k * beat, midi(root) + 12, beat, 0.40))
+                ev.append((b0 + k * beat, midi(root), beat, 0.40))
             for k in (1, 3):
                 for u in up:
-                    ev.append((b0 + k * beat, midi(u) + 12, beat * .8, 0.20))
+                    ev.append((b0 + k * beat, midi(u), beat * .8, 0.20))
             for k in range(4):
                 bells.append(b0 + k * beat)
         t = end

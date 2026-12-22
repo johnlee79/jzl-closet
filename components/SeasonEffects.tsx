@@ -275,7 +275,7 @@ function startParticles(canvas: HTMLCanvasElement, spec: ThemeSpec): () => void 
  * ★ 음원은 상업적 이용이 허용된 것만. 지금 파일은 저작권이 끝난 옛 캐롤을 직접 합성한 오르골 연주입니다.
  */
 const MUSIC: Partial<Record<SeasonTheme, string[]>> = {
-  winter: ['/season/music/carol-bright.mp3', '/season/music/carol-calm.mp3'],
+  winter: ['/season/music/carol-bright.mp3?v=2', '/season/music/carol-calm.mp3'],
 };
 
 /** 결제·주문서 화면에는 장식을 그리지 않습니다. */
