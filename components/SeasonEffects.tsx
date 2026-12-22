@@ -10,6 +10,7 @@ import {
   type SeasonTheme,
 } from '@/lib/site-config';
 import { SCENES, SCENE_BOX, TOPPERS } from '@/components/SeasonScenes';
+import SeasonMusic from '@/components/SeasonMusic';
 
 /**
  * 시즌 테마 장식 (2026-12-22)
@@ -268,6 +269,15 @@ function startParticles(canvas: HTMLCanvasElement, spec: ThemeSpec): () => void 
   };
 }
 
+/**
+ * 테마별 배경 음악 (순서대로 이어서, 끝나면 처음부터). 없는 테마는 음악이 없습니다.
+ * 겨울: 신나는 곡 먼저 → 고요한 곡 (2026-12-22 johnlee)
+ * ★ 음원은 상업적 이용이 허용된 것만. 지금 파일은 저작권이 끝난 옛 캐롤을 직접 합성한 오르골 연주입니다.
+ */
+const MUSIC: Partial<Record<SeasonTheme, string[]>> = {
+  winter: ['/season/music/carol-bright.mp3', '/season/music/carol-calm.mp3'],
+};
+
 /** 결제·주문서 화면에는 장식을 그리지 않습니다. */
 const QUIET_PATHS = ['/checkout', '/payment', '/order'];
 
@@ -331,7 +341,11 @@ export default function SeasonEffects({ mode }: { mode: SeasonMode }) {
   const Scene = SCENES[theme];
   const Topper = TOPPERS[theme];
 
+  const tracks = MUSIC[theme];
+
   return (
+    <>
+    {tracks ? <SeasonMusic tracks={tracks} /> : null}
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       {slot
@@ -352,5 +366,6 @@ export default function SeasonEffects({ mode }: { mode: SeasonMode }) {
           )
         : null}
     </div>
+    </>
   );
 }
