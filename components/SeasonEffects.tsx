@@ -59,14 +59,16 @@ const THEMES: Record<SeasonTheme, ThemeSpec> = {
     speed: [18, 45],
     spin: 0,
     draw: (ctx, p) => {
-      // 밝은 바탕에서도 보이도록 옅은 푸른 테두리를 먼저 깝니다.
+      // 밝은 바탕에서도 보이도록 옅은 푸른빛을 바깥에서 안쪽으로 번지게 그립니다.
+      // (테두리와 속을 따로 칠하면 밝은 바탕에서 동그란 고리처럼 보입니다)
+      const r = p.size + 1.4;
+      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      glow.addColorStop(0, `rgba(255,255,255,${Math.min(1, p.alpha + 0.3)})`);
+      glow.addColorStop(0.45, `rgba(232,239,247,${p.alpha})`);
+      glow.addColorStop(1, 'rgba(150,172,200,0)');
       ctx.beginPath();
-      ctx.arc(0, 0, p.size + 0.9, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(120,145,175,${p.alpha * 0.45})`;
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(0, 0, p.size, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255,255,255,${Math.min(1, p.alpha + 0.3)})`;
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = glow;
       ctx.fill();
     },
   },
