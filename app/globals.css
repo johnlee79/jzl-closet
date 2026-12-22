@@ -1037,6 +1037,31 @@ html[data-season='winter'] .season-cap--top {
   49% { opacity: 1; transform: scale(1); }
   58%, 100% { opacity: 0; transform: scale(1.6); }
 }
+/* ── 테마 장면 공용 움직임 (components/SeasonScenes.tsx) ── */
+.sx-bob { animation: sx-bob 2.4s ease-in-out infinite; }
+.sx-sway { transform-origin: 50% 100%; animation: sx-sway 3.2s ease-in-out infinite; }
+.sx-swing { transform-origin: 50% 0%; animation: sx-sway 2.8s ease-in-out infinite; }
+.sx-spin { transform-origin: 50% 50%; animation: sx-spin 3s linear infinite; }
+.sx-pulse { transform-origin: 50% 50%; animation: sx-pulse 1.6s ease-in-out infinite; }
+.sx-float { animation: sx-float 3.6s ease-in-out infinite; }
+.sx-hop { transform-origin: 50% 100%; animation: sx-hop 1.8s ease-in-out infinite; }
+.sx-late { animation-delay: -1.2s; }
+.sx-slow { animation-duration: 14s; }
+.sx-soft { animation-duration: 3s; }
+@keyframes sx-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes sx-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes sx-spin { to { transform: rotate(360deg); } }
+@keyframes sx-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@keyframes sx-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes sx-hop {
+  0%, 55%, 100% { transform: translateY(0) scaleY(1); }
+  62% { transform: translateY(0) scaleY(0.92); }
+  78% { transform: translateY(-16px) scaleY(1.03); }
+  92% { transform: translateY(0) scaleY(0.96); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-part { animation: none !important; }
+}
 @media (prefers-reduced-motion: reduce) {
   .season-mascot,
   .ss-arm,

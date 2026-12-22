@@ -349,33 +349,103 @@ export type DesignSettings = {
 };
 
 /* ── 시즌 테마 (2026-12-22) ────────────────────────────────
- * 화면 전체에 계절 장식을 얹습니다. 관리자 > 디자인 관리 > 시즌 테마 에서 고릅니다.
- *   auto    : 한국시간 12~2월에만 겨울 테마, 나머지 달은 꺼짐
- *   off     : 끔
- *   winter  : 겨울·크리스마스 (눈, 눈사람, 테두리에 쌓인 눈)
- *   seollal : 설날 (매화 꽃잎, 복주머니)
- *   chuseok : 추석 (단풍·은행잎, 보름달)
- * ★ 테마를 더 만들 때는 여기 목록과 components/SeasonEffects.tsx 의 THEMES 에 한 벌씩 넣습니다.
+ * 화면 전체에 계절·기념일 장식을 얹습니다. 관리자 > 디자인 관리 > 시즌 테마 에서 고릅니다.
+ *   auto : 아래 SEASON_SCHEDULE 일정대로 저절로 바뀝니다 (기본값)
+ *   off  : 끔
+ *   그 밖 : 그 테마로 고정
+ * ★ 테마를 더 만들 때는 SEASON_THEMES 에 한 줄, components/SeasonEffects.tsx 의 THEMES 와
+ *   components/SeasonScenes.tsx 의 SCENES 에 한 벌씩 넣고, 자동으로 켜려면 resolveSeasonTheme 에 기간을 넣습니다.
  */
-export const SEASON_MODES = [
-  { key: 'auto', label: '자동', note: '12월~2월에는 겨울 테마가 저절로 켜지고, 3월부터는 꺼집니다.' },
-  { key: 'off', label: '끄기', note: '장식을 모두 끕니다.' },
-  { key: 'winter', label: '겨울 · 크리스마스', note: '눈이 내리고, 눈사람과 테두리에 쌓인 눈이 나옵니다.' },
-  { key: 'seollal', label: '설날', note: '매화 꽃잎이 흩날리고 복주머니가 나옵니다.' },
-  { key: 'chuseok', label: '추석', note: '단풍·은행잎이 떨어지고 보름달이 나옵니다.' },
+export const SEASON_THEMES = [
+  { key: 'winter', label: '겨울 · 크리스마스', when: '12월 1일 ~ 2월 말', note: '눈, 눈사람 눈싸움, 테두리에 쌓인 눈' },
+  { key: 'seollal', label: '설날', when: '설날 7일 전 ~ 이틀 뒤', note: '매화 꽃잎, 복주머니' },
+  { key: 'valentine', label: '발렌타인데이', when: '2월 7일 ~ 14일', note: '하트' },
+  { key: 'whiteday', label: '화이트데이', when: '3월 8일 ~ 14일', note: '파스텔 하트, 사탕' },
+  { key: 'spring', label: '봄 · 벚꽃', when: '3월 20일 ~ 4월 20일', note: '벚꽃잎, 꽃' },
+  { key: 'children', label: '어린이날', when: '4월 28일 ~ 5월 5일', note: '색종이, 풍선, 바람개비' },
+  { key: 'parents', label: '어버이날 · 스승의날', when: '5월 6일 ~ 15일', note: '카네이션' },
+  { key: 'summer', label: '여름', when: '7월 15일 ~ 8월 20일', note: '물방울, 해, 파라솔' },
+  { key: 'chuseok', label: '추석', when: '추석 7일 전 ~ 이틀 뒤', note: '단풍·은행잎, 보름달과 토끼' },
+  { key: 'halloween', label: '할로윈', when: '10월 20일 ~ 31일', note: '박쥐, 호박, 유령' },
+  { key: 'pepero', label: '빼빼로데이', when: '11월 5일 ~ 11일', note: '막대과자, 하트' },
+  { key: 'blackfriday', label: '블랙프라이데이', when: '11월 넷째 금요일이 든 주 (월 ~ 다음 월)', note: '금색·검정 색종이, 가격표' },
 ] as const;
-export type SeasonMode = (typeof SEASON_MODES)[number]['key'];
-export type SeasonTheme = 'winter' | 'seollal' | 'chuseok';
+export type SeasonTheme = (typeof SEASON_THEMES)[number]['key'];
 
-/** 지금 실제로 보여 줄 테마. 없으면 null */
+export const SEASON_MODES = [
+  { key: 'auto', label: '자동', note: '아래 일정대로 날짜에 맞춰 저절로 바뀝니다. 해당하는 날이 없으면 장식이 없습니다.' },
+  { key: 'off', label: '끄기', note: '장식을 모두 끕니다.' },
+  ...SEASON_THEMES.map((item) => ({ key: item.key, label: item.label, note: `${item.note} — 이 테마로 고정합니다.` })),
+] as const;
+export type SeasonMode = 'auto' | 'off' | SeasonTheme;
+
+/**
+ * 설날·추석 당일 (양력, 한국 기준). 음력이라 해마다 다릅니다.
+ * 한국천문연구원 음양력 기준으로 확인한 값입니다 (2026-12-22 확인).
+ * ★ 2032년부터는 여기에 한 줄씩 더 넣어야 설날·추석 테마가 저절로 켜집니다.
+ *   (없는 해에는 설날·추석만 건너뛰고 나머지는 그대로 돕니다)
+ */
+const LUNAR_HOLIDAYS: Record<number, { seollal: [number, number]; chuseok: [number, number] }> = {
+  2027: { seollal: [2, 7], chuseok: [9, 15] },
+  2028: { seollal: [1, 27], chuseok: [10, 3] },
+  2029: { seollal: [2, 13], chuseok: [9, 22] },
+  2030: { seollal: [2, 3], chuseok: [9, 12] },
+  2031: { seollal: [1, 23], chuseok: [10, 1] },
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** 지금 실제로 보여 줄 테마. 없으면 null. (날짜는 한국시간 기준) */
 export function resolveSeasonTheme(mode: SeasonMode, now: Date = new Date()): SeasonTheme | null {
   if (mode === 'off') return null;
   // 예전에 저장해 둔 설정값에는 이 항목이 없을 수 있습니다. 모르는 값은 '자동'으로 봅니다.
-  if (mode === 'winter' || mode === 'seollal' || mode === 'chuseok') return mode;
-  const month = Number(
-    new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'numeric' }).format(now)
-  );
-  return month === 12 || month <= 2 ? 'winter' : null;
+  if (SEASON_THEMES.some((item) => item.key === mode)) return mode as SeasonTheme;
+
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+    .formatToParts(now)
+    .reduce<Record<string, number>>((acc, part) => {
+      if (part.type !== 'literal') acc[part.type] = Number(part.value);
+      return acc;
+    }, {});
+  const y = parts.year;
+  const m = parts.month;
+  const d = parts.day;
+  const today = Date.UTC(y, m - 1, d);
+  /** 올해 m1/d1 ~ m2/d2 사이인가 */
+  const between = (m1: number, d1: number, m2: number, d2: number) =>
+    today >= Date.UTC(y, m1 - 1, d1) && today <= Date.UTC(y, m2 - 1, d2);
+  /** 그날 before 일 전 ~ after 일 뒤 사이인가 */
+  const around = (md: [number, number] | undefined, before: number, after: number) => {
+    if (!md) return false;
+    const day = Date.UTC(y, md[0] - 1, md[1]);
+    return today >= day - before * DAY_MS && today <= day + after * DAY_MS;
+  };
+
+  // ① 날짜가 정해진 기념일이 먼저입니다. (계절보다 우선)
+  const lunar = LUNAR_HOLIDAYS[y];
+  if (around(lunar?.seollal, 7, 2)) return 'seollal';
+  if (around(lunar?.chuseok, 7, 2)) return 'chuseok';
+  if (between(2, 7, 2, 14)) return 'valentine';
+  if (between(3, 8, 3, 14)) return 'whiteday';
+  if (between(4, 28, 5, 5)) return 'children';
+  if (between(5, 6, 5, 15)) return 'parents';
+  if (between(10, 20, 10, 31)) return 'halloween';
+  if (between(11, 5, 11, 11)) return 'pepero';
+  // 블랙프라이데이 = 11월 넷째 목요일 다음 날. 그 주 월요일 ~ 다음 월요일
+  const firstDow = new Date(Date.UTC(y, 10, 1)).getUTCDay();
+  const fourthThursday = 1 + ((4 - firstDow + 7) % 7) + 21;
+  if (around([11, fourthThursday + 1], 4, 3)) return 'blackfriday';
+
+  // ② 계절
+  if (between(3, 20, 4, 20)) return 'spring';
+  if (between(7, 15, 8, 20)) return 'summer';
+  if (m === 12 || m <= 2) return 'winter';
+  return null;
 }
 
 /** 공유 미리보기 권장 크기 — 카카오톡·페이스북·트위터가 모두 이 비율을 씁니다. */
