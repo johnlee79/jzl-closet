@@ -370,7 +370,8 @@ export type SeasonTheme = 'winter' | 'seollal' | 'chuseok';
 /** 지금 실제로 보여 줄 테마. 없으면 null */
 export function resolveSeasonTheme(mode: SeasonMode, now: Date = new Date()): SeasonTheme | null {
   if (mode === 'off') return null;
-  if (mode !== 'auto') return mode;
+  // 예전에 저장해 둔 설정값에는 이 항목이 없을 수 있습니다. 모르는 값은 '자동'으로 봅니다.
+  if (mode === 'winter' || mode === 'seollal' || mode === 'chuseok') return mode;
   const month = Number(
     new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'numeric' }).format(now)
   );

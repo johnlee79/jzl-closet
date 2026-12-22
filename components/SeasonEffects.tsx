@@ -283,9 +283,10 @@ export default function SeasonEffects({ mode }: { mode: SeasonMode }) {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+      {/* 본문 왼쪽 여백 안에 들어가는 크기입니다. 크게 하면 글자를 가립니다. */}
       {/* 휴대폰에서는 메인에서만 — 좁은 화면의 상품·장바구니를 가리지 않게 */}
       <div
-        className={`season-mascot absolute bottom-3 left-3 w-14 md:bottom-6 md:left-6 md:block md:w-20 ${
+        className={`season-mascot absolute bottom-2 left-0.5 w-11 md:bottom-4 md:left-1 md:block md:w-[50px] 2xl:left-6 2xl:w-20 ${
           isHome ? '' : 'hidden'
         }`}
       >
