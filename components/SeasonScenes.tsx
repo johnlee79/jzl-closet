@@ -27,62 +27,40 @@ const IVORY = '#FBFAF7';
 const GOLD = '#C8A96A';
 const INK = '#14141A';
 
-/** 눈사람 한 명. late 면 2초 늦게 던지고, 상대가 던진 박자에 맞습니다. */
-function FightSnowman({ late }: { late?: boolean }) {
-  const scarf = late ? '#2F4A3C' : '#6A2E3C';
-  return (
-    <g className={`${part} ss-body${late ? '' : ' ss-late'}`}>
-      <circle cx="40" cy="70" r="22" fill={IVORY} stroke={GOLD} strokeWidth="1" />
-      <circle cx="40" cy="38" r="14" fill={IVORY} stroke={GOLD} strokeWidth="1" />
-      {/* 실크해트 */}
-      <rect x="30" y="8" width="20" height="16" rx="1" fill={INK} />
-      <rect x="24" y="23" width="32" height="2.500" rx="1.200" fill={INK} />
-      <rect x="30" y="19" width="20" height="2.500" fill={GOLD} />
-      <circle cx="37" cy="36" r="1.200" fill={INK} />
-      <circle cx="46" cy="36" r="1.200" fill={INK} />
-      <path d="M43 40l8 1.800-8 1.200z" fill={GOLD} />
-      {/* 머플러 */}
-      <path d="M27 49q13 6 26 0l0.800 4.500q-13.800 6-27.600 0z" fill={scarf} />
-      <path d="M32 53l-2.500 15 5 0.600 1.500-14.600z" fill={scarf} />
-      <circle cx="42" cy="64" r="1.400" fill={GOLD} />
-      <circle cx="42" cy="73" r="1.400" fill={GOLD} />
-      <path d="M19 64L8 55M11.500 57.800l-4.500 0.200" stroke="#5B4A3A" strokeWidth="1.200" strokeLinecap="round" fill="none" />
-      <g className={`${part} ss-arm${late ? ' ss-late' : ''}`}>
-        <path d="M61 64l11-11M68.500 56.500l4.500 0.800M68 57l0-5" stroke="#5B4A3A" strokeWidth="1.200" strokeLinecap="round" fill="none" />
-      </g>
-      <g className={`${part} ss-puff${late ? '' : ' ss-late'}`}>
-        <circle cx="52" cy="56" r="2.400" fill={IVORY} />
-        <circle cx="59" cy="50" r="1.600" fill={IVORY} />
-        <circle cx="57" cy="61" r="1.800" fill={IVORY} />
-        <circle cx="48" cy="49" r="1.300" fill={IVORY} />
+/**
+ * 겨울 장면 — 눈사람 눈싸움 (johnlee 가 챗지피티로 만든 수채 일러스트, 2026-12-22)
+ * 그림: public/season/winter-snowfight.webp (1600×331, 투명 배경)
+ * 그림은 그대로 두고, 눈덩이 두 개가 그림 위를 포물선으로 오갑니다. (globals.css 의 .wc-*)
+ * ★ 좌표는 그림 크기(1600×331) 기준입니다. 그림을 바꾸면 출발점·거리도 맞춰야 합니다.
+ */
+function SnowballFight() {
+  const ball = (cx: number, cy: number, dx: number, dy: number, late?: boolean) => (
+    <g className={`wc-bx${late ? ' wc-late' : ''}`} style={{ ['--wc-dx' as string]: `${dx}px` }}>
+      <g className={`wc-by${late ? ' wc-late' : ''}`} style={{ ['--wc-dy' as string]: `${dy}px` }}>
+        <circle cx={cx} cy={cy} r="13" fill="#F4EFE6" stroke="#CDBFA6" strokeWidth="1.5" />
+        <path d={`M${cx - 6} ${cy + 4}a8 8 0 0 0 11 3`} fill="none" stroke="#DDD2BE" strokeWidth="2" strokeLinecap="round" />
       </g>
     </g>
   );
-}
-
-function SnowballFight() {
   return (
-    <>
-      {/* 눈밭 — 낮고 얇게, 양 끝이 둥글게 내려앉습니다 */}
-      <path d="M6 112Q26 101 90 100T170 100T240 98Q296 99 314 112Z" fill={IVORY} />
-      <path d="M6 112Q26 101 90 100T170 100T240 98Q296 99 314 112" fill="none" stroke={GOLD} strokeWidth="0.600" opacity="0.7" />
-      <g transform="translate(26 18) scale(0.86)">
-        <FightSnowman />
-      </g>
-      <g transform="translate(294 18) scale(-0.86 0.86)">
-        <FightSnowman late />
-      </g>
-      <g className="ss-bx">
-        <g className="ss-by">
-          <circle cx="90" cy="60" r="3.600" fill={IVORY} stroke={GOLD} strokeWidth="0.800" />
-        </g>
-      </g>
-      <g className="ss-bx ss-bx--rev ss-late">
-        <g className="ss-by ss-late">
-          <circle cx="230" cy="60" r="3.600" fill={IVORY} stroke={GOLD} strokeWidth="0.800" />
-        </g>
-      </g>
-    </>
+    <div className="relative">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/season/winter-snowfight.webp"
+        alt=""
+        width={1600}
+        height={331}
+        loading="lazy"
+        decoding="async"
+        className="block h-auto w-full"
+      />
+      <svg viewBox="0 0 1600 331" className="absolute inset-0 h-full w-full overflow-visible">
+        {/* 왼쪽 눈사람 → 오른쪽 눈사람 */}
+        {ball(520, 78, 700, 110)}
+        {/* 오른쪽 눈사람 → 왼쪽 눈사람 (반 박자 늦게) */}
+        {ball(1400, 100, -1110, 60, true)}
+      </svg>
+    </div>
   );
 }
 
@@ -423,7 +401,7 @@ function wrap(Inner: () => JSX.Element) {
 
 /** 테마별 배너 장면 */
 export const SCENES: Record<SeasonTheme, () => JSX.Element> = {
-  winter: wrap(SnowballFight),
+  winter: SnowballFight,
   seollal: wrap(SeollalScene),
   valentine: wrap(ValentineScene),
   whiteday: wrap(WhiteDayScene),
@@ -435,6 +413,15 @@ export const SCENES: Record<SeasonTheme, () => JSX.Element> = {
   halloween: wrap(HalloweenScene),
   pepero: wrap(PeperoScene),
   blackfriday: wrap(BlackFridayScene),
+};
+
+/**
+ * 장면이 놓이는 자리와 크기. 없는 테마는 기본값(배너 오른쪽 아래 작은 상자)을 씁니다.
+ * 겨울: 가로로 긴 그림이라 PC 에서는 배너 오른쪽 62%, 휴대폰에서는 오른쪽 눈사람만 보이게 넓혀 둡니다.
+ *       (왼쪽 아래는 배너 글씨 자리라 비웁니다. 왼쪽 끝은 서서히 사라지게 합니다.)
+ */
+export const SCENE_BOX: Partial<Record<SeasonTheme, string>> = {
+  winter: 'season-scene-wide absolute bottom-0 right-0 w-[150%] md:w-[62%]',
 };
 
 /** 배너 위쪽에 매다는 장식 (있는 테마만) */

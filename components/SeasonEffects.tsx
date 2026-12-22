@@ -9,7 +9,7 @@ import {
   type SeasonMode,
   type SeasonTheme,
 } from '@/lib/site-config';
-import { MASCOTS, SCENES, TOPPERS } from '@/components/SeasonScenes';
+import { MASCOTS, SCENES, SCENE_BOX, TOPPERS } from '@/components/SeasonScenes';
 
 /**
  * 시즌 테마 장식 (2026-12-22)
@@ -345,7 +345,12 @@ export default function SeasonEffects({ mode }: { mode: SeasonMode }) {
                   <Topper />
                 </div>
               ) : null}
-              <div className="absolute bottom-0 right-[3%] w-[42%] max-w-[170px] md:right-[4%] md:w-[28%] md:max-w-[360px]">
+              <div
+                className={
+                  SCENE_BOX[theme] ??
+                  'absolute bottom-0 right-[3%] w-[42%] max-w-[170px] md:right-[4%] md:w-[28%] md:max-w-[360px]'
+                }
+              >
                 <Scene />
               </div>
             </>,
