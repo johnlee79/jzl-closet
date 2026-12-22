@@ -9,7 +9,7 @@ import {
   type SeasonMode,
   type SeasonTheme,
 } from '@/lib/site-config';
-import { MASCOTS, SCENES } from '@/components/SeasonScenes';
+import { MASCOTS, SCENES, TOPPERS } from '@/components/SeasonScenes';
 
 /**
  * 시즌 테마 장식 (2026-12-22)
@@ -330,6 +330,7 @@ export default function SeasonEffects({ mode }: { mode: SeasonMode }) {
 
   const Mascot = MASCOTS[theme];
   const Scene = SCENES[theme];
+  const Topper = TOPPERS[theme];
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30">
@@ -337,9 +338,17 @@ export default function SeasonEffects({ mode }: { mode: SeasonMode }) {
       {slot
         ? createPortal(
             // 배너 오른쪽 아래. 이미지를 조금 가리더라도 잘 보이는 자리에 둡니다.
-            <div className="absolute bottom-0 right-[3%] w-[46%] max-w-[190px] md:right-[4%] md:w-[34%] md:max-w-[440px]">
-              <Scene />
-            </div>,
+            <>
+              {Topper ? (
+                // 배너 위쪽 오른편에 매다는 장식
+                <div className="absolute right-[6%] top-0 w-[30%] max-w-[120px] md:right-[9%] md:w-[16%] md:max-w-[210px]">
+                  <Topper />
+                </div>
+              ) : null}
+              <div className="absolute bottom-0 right-[3%] w-[42%] max-w-[170px] md:right-[4%] md:w-[28%] md:max-w-[360px]">
+                <Scene />
+              </div>
+            </>,
             slot
           )
         : Mascot

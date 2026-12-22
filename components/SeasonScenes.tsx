@@ -19,33 +19,42 @@ const part = 'ss-part';
 
 /* ── 겨울: 눈사람 눈싸움 ─────────────────────────────────── */
 
+/*
+ * ★ 색은 사이트 색만 씁니다 — 아이보리(#FBFAF7) · 샴페인 골드(#C8A96A) · 먹색(#14141A) · 와인(#6A2E3C) · 짙은 녹색(#2F4A3C).
+ *   선은 가늘게, 얼굴은 점 두 개만. 만화처럼 보이면 편집숍 분위기와 어긋납니다. (2026-12-22 johnlee)
+ */
+const IVORY = '#FBFAF7';
+const GOLD = '#C8A96A';
+const INK = '#14141A';
+
 /** 눈사람 한 명. late 면 2초 늦게 던지고, 상대가 던진 박자에 맞습니다. */
 function FightSnowman({ late }: { late?: boolean }) {
-  const color = late ? '#2F5D46' : '#6A2E3C';
+  const scarf = late ? '#2F4A3C' : '#6A2E3C';
   return (
     <g className={`${part} ss-body${late ? '' : ' ss-late'}`}>
-      <circle cx="40" cy="68" r="24" fill="#fff" stroke="#B9C6D6" strokeWidth="1.5" />
-      <circle cx="40" cy="34" r="16" fill="#fff" stroke="#B9C6D6" strokeWidth="1.5" />
-      <rect x="27" y="4" width="26" height="15" rx="2" fill="#14141A" />
-      <rect x="21" y="17" width="38" height="4" rx="2" fill="#14141A" />
-      <rect x="27" y="13" width="26" height="4" fill={color} />
-      <circle cx="36" cy="31" r="1.8" fill="#14141A" />
-      <circle cx="48" cy="31" r="1.8" fill="#14141A" />
-      <path d="M43 35l12 3-12 2z" fill="#E08A3C" />
-      <path d="M36 41q7 5 13 0" fill="none" stroke="#14141A" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M25 46q15 8 30 0l1 6q-16 8-32 0z" fill={color} />
-      <path d="M30 51l-4 16 7 1 2-15z" fill={color} />
-      <circle cx="42" cy="62" r="2" fill="#14141A" />
-      <circle cx="42" cy="72" r="2" fill="#14141A" />
-      <path d="M17 62L5 52M9 55l-5 0M10 56l1-6" stroke="#7A5A3C" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+      <circle cx="40" cy="70" r="22" fill={IVORY} stroke={GOLD} strokeWidth="1" />
+      <circle cx="40" cy="38" r="14" fill={IVORY} stroke={GOLD} strokeWidth="1" />
+      {/* 실크해트 */}
+      <rect x="30" y="8" width="20" height="16" rx="1" fill={INK} />
+      <rect x="24" y="23" width="32" height="2.500" rx="1.200" fill={INK} />
+      <rect x="30" y="19" width="20" height="2.500" fill={GOLD} />
+      <circle cx="37" cy="36" r="1.200" fill={INK} />
+      <circle cx="46" cy="36" r="1.200" fill={INK} />
+      <path d="M43 40l8 1.800-8 1.200z" fill={GOLD} />
+      {/* 머플러 */}
+      <path d="M27 49q13 6 26 0l0.800 4.500q-13.800 6-27.600 0z" fill={scarf} />
+      <path d="M32 53l-2.500 15 5 0.600 1.500-14.600z" fill={scarf} />
+      <circle cx="42" cy="64" r="1.400" fill={GOLD} />
+      <circle cx="42" cy="73" r="1.400" fill={GOLD} />
+      <path d="M19 64L8 55M11.500 57.800l-4.500 0.200" stroke="#5B4A3A" strokeWidth="1.200" strokeLinecap="round" fill="none" />
       <g className={`${part} ss-arm${late ? ' ss-late' : ''}`}>
-        <path d="M63 62l12-12M71 54l5 1M70 55l0-6" stroke="#7A5A3C" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+        <path d="M61 64l11-11M68.500 56.500l4.500 0.800M68 57l0-5" stroke="#5B4A3A" strokeWidth="1.200" strokeLinecap="round" fill="none" />
       </g>
       <g className={`${part} ss-puff${late ? '' : ' ss-late'}`}>
-        <circle cx="52" cy="54" r="3" fill="#fff" />
-        <circle cx="60" cy="48" r="2" fill="#fff" />
-        <circle cx="58" cy="60" r="2.2" fill="#fff" />
-        <circle cx="48" cy="46" r="1.6" fill="#fff" />
+        <circle cx="52" cy="56" r="2.400" fill={IVORY} />
+        <circle cx="59" cy="50" r="1.600" fill={IVORY} />
+        <circle cx="57" cy="61" r="1.800" fill={IVORY} />
+        <circle cx="48" cy="49" r="1.300" fill={IVORY} />
       </g>
     </g>
   );
@@ -54,26 +63,60 @@ function FightSnowman({ late }: { late?: boolean }) {
 function SnowballFight() {
   return (
     <>
-      {/* 눈밭 — 양 끝이 둥글게 내려앉습니다 */}
-      <path d="M0 112Q14 96 80 94T160 94T240 91Q304 92 320 112Z" fill="#fff" />
-      <path d="M22 112Q40 101 90 100T170 100T240 98Q286 99 300 112Z" fill="#EEF3F8" />
-      <g transform="translate(18 12) scale(0.9)">
+      {/* 눈밭 — 낮고 얇게, 양 끝이 둥글게 내려앉습니다 */}
+      <path d="M6 112Q26 101 90 100T170 100T240 98Q296 99 314 112Z" fill={IVORY} />
+      <path d="M6 112Q26 101 90 100T170 100T240 98Q296 99 314 112" fill="none" stroke={GOLD} strokeWidth="0.600" opacity="0.7" />
+      <g transform="translate(26 18) scale(0.86)">
         <FightSnowman />
       </g>
-      <g transform="translate(302 12) scale(-0.9 0.9)">
+      <g transform="translate(294 18) scale(-0.86 0.86)">
         <FightSnowman late />
       </g>
       <g className="ss-bx">
         <g className="ss-by">
-          <circle cx="86" cy="56" r="4.5" fill="#fff" stroke="#B9C6D6" strokeWidth="1" />
+          <circle cx="90" cy="60" r="3.600" fill={IVORY} stroke={GOLD} strokeWidth="0.800" />
         </g>
       </g>
       <g className="ss-bx ss-bx--rev ss-late">
         <g className="ss-by ss-late">
-          <circle cx="234" cy="56" r="4.5" fill="#fff" stroke="#B9C6D6" strokeWidth="1" />
+          <circle cx="230" cy="60" r="3.600" fill={IVORY} stroke={GOLD} strokeWidth="0.800" />
         </g>
       </g>
     </>
+  );
+}
+
+/** 배너 위에서 내려오는 오너먼트 (겨울). 가는 실에 매달려 천천히 흔들립니다. */
+function Ornaments() {
+  const bauble = (x: number, len: number, r: number, fill: string, late?: boolean) => (
+    <g className={`${part} sx-swing sx-soft${late ? ' sx-late' : ''}`}>
+      <path d={`M${x} 0V${len}`} stroke={GOLD} strokeWidth="0.700" />
+      <rect x={x - 2.500} y={len} width="5" height="4" rx="1" fill={GOLD} />
+      <circle cx={x} cy={len + 4 + r} r={r} fill={fill} stroke={GOLD} strokeWidth="1" />
+      <path
+        d={`M${x - r * 0.55} ${len + 4 + r * 0.6}a${r * 0.7} ${r * 0.7} 0 0 1 ${r * 0.5}-${r * 0.5}`}
+        fill="none"
+        stroke={IVORY}
+        strokeWidth="1"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 200 130" className="block h-auto w-full overflow-visible">
+      {bauble(36, 44, 12, '#6A2E3C')}
+      {bauble(86, 78, 9, 'rgba(200,169,106,0.35)', true)}
+      {bauble(128, 30, 15, '#2F4A3C')}
+      {bauble(170, 62, 8, IVORY, true)}
+      {/* 별 */}
+      <g className={`${part} sx-pulse`}>
+        <path d="M60 22l1.800 5 5 1.800-5 1.800-1.800 5-1.800-5-5-1.800 5-1.800z" fill={GOLD} />
+      </g>
+      <g className={`${part} sx-pulse sx-late`}>
+        <path d="M150 104l1.300 3.600 3.600 1.300-3.600 1.300-1.300 3.600-1.300-3.600-3.600-1.300 3.600-1.300z" fill={GOLD} />
+      </g>
+    </svg>
   );
 }
 
@@ -394,27 +437,27 @@ export const SCENES: Record<SeasonTheme, () => JSX.Element> = {
   blackfriday: wrap(BlackFridayScene),
 };
 
+/** 배너 위쪽에 매다는 장식 (있는 테마만) */
+export const TOPPERS: Partial<Record<SeasonTheme, () => JSX.Element>> = {
+  winter: Ornaments,
+};
+
 /* ── 구석 장식 (배너가 없는 화면, PC 전용) ───────────────────── */
 
 function Snowman() {
   return (
     <svg viewBox="0 0 80 100">
-      <ellipse cx="40" cy="95" rx="30" ry="4" fill="rgba(20,20,26,0.10)" />
-      <circle cx="40" cy="68" r="24" fill="#fff" stroke="#B9C6D6" strokeWidth="1.5" />
-      <circle cx="40" cy="34" r="16" fill="#fff" stroke="#B9C6D6" strokeWidth="1.5" />
-      <rect x="27" y="4" width="26" height="15" rx="2" fill="#14141A" />
-      <rect x="21" y="17" width="38" height="4" rx="2" fill="#14141A" />
-      <rect x="27" y="13" width="26" height="4" fill="#6A2E3C" />
-      <circle cx="34" cy="31" r="1.8" fill="#14141A" />
-      <circle cx="46" cy="31" r="1.8" fill="#14141A" />
-      <path d="M40 35l11 3-11 2z" fill="#E08A3C" />
-      <path d="M33 41q7 5 14 0" fill="none" stroke="#14141A" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M25 46q15 8 30 0l1 6q-16 8-32 0z" fill="#6A2E3C" />
-      <path d="M48 51l4 16-7 1-2-15z" fill="#6A2E3C" />
-      <circle cx="40" cy="62" r="2" fill="#14141A" />
-      <circle cx="40" cy="72" r="2" fill="#14141A" />
-      <path d="M17 62L5 50M9 54l-5 1M10 55l0-6" stroke="#7A5A3C" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-      <path d="M63 62l12-12M71 54l5 1M70 55l0-6" stroke="#7A5A3C" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+      <circle cx="40" cy="70" r="22" fill={IVORY} stroke={GOLD} strokeWidth="1" />
+      <circle cx="40" cy="38" r="14" fill={IVORY} stroke={GOLD} strokeWidth="1" />
+      <rect x="30" y="8" width="20" height="16" rx="1" fill={INK} />
+      <rect x="24" y="23" width="32" height="2.500" rx="1.200" fill={INK} />
+      <rect x="30" y="19" width="20" height="2.500" fill={GOLD} />
+      <circle cx="36" cy="36" r="1.200" fill={INK} />
+      <circle cx="44" cy="36" r="1.200" fill={INK} />
+      <path d="M27 49q13 6 26 0l0.800 4.500q-13.800 6-27.600 0z" fill="#6A2E3C" />
+      <path d="M46 53l2.500 15-5 0.600-1.500-14.600z" fill="#6A2E3C" />
+      <circle cx="40" cy="64" r="1.400" fill={GOLD} />
+      <circle cx="40" cy="73" r="1.400" fill={GOLD} />
     </svg>
   );
 }
