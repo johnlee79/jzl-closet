@@ -914,6 +914,9 @@
 /* ── 시즌 테마 (2026-12-22) ───────────────────────────────
  * components/SeasonEffects.tsx 가 <html data-season="winter"> 를 달면 켜집니다.
  * .season-cap 은 평소에는 보이지 않는 빈 태그입니다.
+ *
+ * ★ 쌓인 눈은 같은 물결이 반복되면 어색합니다. 960px 짜리 울퉁불퉁한 한 장을 쓰고,
+ *   화면을 열면 얇은 상태에서 서서히 두꺼워집니다 (눈이 내려 쌓이는 느낌).
  */
 .season-cap {
   display: none;
@@ -923,30 +926,43 @@ html[data-season='winter'] .season-cap {
   position: absolute;
   left: 0;
   right: 0;
-  height: 22px;
+  height: 30px;
   pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22' viewBox='0 0 120 22'%3E%3Cpath fill='%23fff' d='M0 0H120V9C110 9 108 16 100 16C92 16 90 10 82 10C74 10 72 20 64 20C56 20 54 11 46 11C38 11 36 17 28 17C20 17 18 9 10 9C6 9 4 9 0 9Z'/%3E%3C/svg%3E")
-    repeat-x;
-  background-size: 120px 22px;
-  filter: drop-shadow(0 1px 1.5px rgba(50, 70, 100, 0.3));
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='960' height='30' viewBox='0 0 960 30'><path fill='%23d5e0ec' d='M0 0H960L960 19.1L952 18.3L944 18.5L936 19.4L928 19.5L920 17.2L912 13.6L904 11.1L896 11.0L888 12.6L880 14.2L872 14.9L864 15.8L856 17.3L848 18.2L840 17.0L832 13.8L824 10.6L816 9.4L808 10.1L800 10.5L792 9.5L784 7.7L776 6.6L768 6.5L760 6.5L752 6.5L744 6.5L736 7.3L728 11.5L720 15.9L712 18.1L704 17.8L696 16.8L688 16.4L680 16.3L672 15.5L664 14.1L656 13.7L648 15.0L640 17.0L632 17.6L624 16.1L616 14.1L608 13.8L600 15.4L592 17.5L584 18.7L576 19.3L568 20.2L560 21.3L552 20.7L544 17.5L536 12.9L528 9.5L520 8.5L512 9.0L504 9.0L496 8.1L488 7.5L480 7.9L472 8.7L464 8.5L456 7.6L448 7.5L440 9.8L432 13.4L424 15.9L416 16.0L408 14.4L400 12.8L392 12.1L384 11.2L376 9.7L368 8.8L360 10.0L352 13.2L344 16.4L336 17.6L328 16.9L320 16.5L312 17.5L304 19.3L296 20.4L288 20.5L280 20.6L272 21.4L264 21.6L256 19.7L248 15.5L240 11.1L232 8.9L224 9.2L216 10.2L208 10.6L200 10.7L192 11.5L184 12.9L176 13.3L168 12.0L160 10.0L152 9.4L144 10.9L136 12.9L128 13.2L120 11.6L112 9.5L104 8.3L96 7.7L88 6.8L80 6.5L72 6.5L64 9.5L56 14.1L48 17.5L40 18.5L32 18.0L24 18.0L16 18.9L8 19.5L0 19.1Z'/><path fill='%23fff' d='M0 0H960L960 16.6L952 15.8L944 16.0L936 16.9L928 17.0L920 14.7L912 11.1L904 8.6L896 8.5L888 10.1L880 11.7L872 12.4L864 13.3L856 14.8L848 15.7L840 14.5L832 11.3L824 8.1L816 6.9L808 7.6L800 8.0L792 7.0L784 5.2L776 4.1L768 4L760 4L752 4L744 4L736 4.8L728 9.0L720 13.4L712 15.6L704 15.3L696 14.3L688 13.9L680 13.8L672 13.0L664 11.6L656 11.2L648 12.5L640 14.5L632 15.1L624 13.6L616 11.6L608 11.3L600 12.9L592 15.0L584 16.2L576 16.8L568 17.7L560 18.8L552 18.2L544 15.0L536 10.4L528 7.0L520 6.0L512 6.5L504 6.5L496 5.6L488 5.0L480 5.4L472 6.2L464 6.0L456 5.1L448 5.0L440 7.3L432 10.9L424 13.4L416 13.5L408 11.9L400 10.3L392 9.6L384 8.7L376 7.2L368 6.3L360 7.5L352 10.7L344 13.9L336 15.1L328 14.4L320 14.0L312 15.0L304 16.8L296 17.9L288 18.0L280 18.1L272 18.9L264 19.1L256 17.2L248 13.0L240 8.6L232 6.4L224 6.7L216 7.7L208 8.1L200 8.2L192 9.0L184 10.4L176 10.8L168 9.5L160 7.5L152 6.9L144 8.4L136 10.4L128 10.7L120 9.1L112 7.0L104 5.8L96 5.2L88 4.3L80 4L72 4L64 7.0L56 11.6L48 15.0L40 16.0L32 15.5L24 15.5L16 16.4L8 17.0L0 16.6Z'/></svg>") repeat-x;
+  background-size: 960px 30px;
+  filter: drop-shadow(0 1px 1px rgba(50, 70, 100, 0.18));
+  transform-origin: 50% 0;
+  animation: season-pile 18s ease-out both;
+}
+@keyframes season-pile {
+  from { transform: scaleY(0.12); }
+  to { transform: scaleY(1); }
+}
+@keyframes season-pile-up {
+  from { transform: scaleY(-0.12); }
+  to { transform: scaleY(-1); }
 }
 /* 배너 안쪽 위 테두리 */
 html[data-season='winter'] .season-cap--inside {
   top: 0;
   z-index: 2;
+  background-position: 310px 0;
 }
 /* 헤더 아래에 걸린 눈 */
 html[data-season='winter'] .season-cap--hang {
   top: 100%;
-  margin-top: -6px;
+  margin-top: -4px;
 }
 /* 팝업 위에 쌓인 눈 */
 html[data-season='winter'] .season-cap--top {
   bottom: 100%;
-  margin-bottom: -7px;
-  transform: scaleY(-1);
-  filter: drop-shadow(0 1px 1.5px rgba(50, 70, 100, 0.3));
+  margin-bottom: -4px;
+  transform-origin: 50% 100%;
+  animation-name: season-pile-up;
+  background-position: 620px 0;
 }
+
+/* 구석 장식 */
 .season-mascot {
   transform-origin: 50% 100%;
   animation: season-sway 4s ease-in-out infinite;
@@ -955,6 +971,80 @@ html[data-season='winter'] .season-cap--top {
   0%, 100% { transform: rotate(-3deg); }
   50% { transform: rotate(3deg); }
 }
+
+/* ── 배너 안 장면: 눈사람 눈싸움 (4초에 한 번씩 주고받습니다) ── */
+.ss-part {
+  transform-box: fill-box;
+}
+.ss-arm {
+  transform-origin: 0% 100%;
+  animation: ss-arm 4s ease-in-out infinite;
+}
+.ss-body {
+  transform-origin: 50% 100%;
+  animation: ss-hit 4s ease-in-out infinite;
+}
+.ss-bx {
+  opacity: 0;
+  animation: ss-bx 4s linear infinite;
+}
+.ss-bx--rev {
+  animation-name: ss-bx-rev;
+}
+.ss-by {
+  animation: ss-by 4s infinite;
+}
+.ss-puff {
+  opacity: 0;
+  transform-origin: 50% 50%;
+  animation: ss-puff 4s ease-out infinite;
+}
+/* 두 번째 눈사람은 2초 늦게 (음수 지연 = 처음부터 중간 지점에서 시작) */
+.ss-late {
+  animation-delay: -2s;
+}
+@keyframes ss-arm {
+  0%, 10% { transform: rotate(0deg); }
+  15% { transform: rotate(-35deg); }
+  19% { transform: rotate(40deg); }
+  28%, 100% { transform: rotate(0deg); }
+}
+@keyframes ss-bx {
+  0%, 18% { transform: translateX(0); opacity: 0; }
+  19% { opacity: 1; }
+  46% { transform: translateX(160px); opacity: 1; }
+  47%, 100% { transform: translateX(160px); opacity: 0; }
+}
+@keyframes ss-bx-rev {
+  0%, 18% { transform: translateX(0); opacity: 0; }
+  19% { opacity: 1; }
+  46% { transform: translateX(-160px); opacity: 1; }
+  47%, 100% { transform: translateX(-160px); opacity: 0; }
+}
+@keyframes ss-by {
+  0%, 18% { transform: translateY(0); animation-timing-function: ease-out; }
+  32% { transform: translateY(-42px); animation-timing-function: ease-in; }
+  46%, 100% { transform: translateY(0); }
+}
+@keyframes ss-hit {
+  0%, 46% { transform: rotate(0deg); }
+  50% { transform: rotate(9deg); }
+  56% { transform: rotate(-3deg); }
+  62%, 100% { transform: rotate(0deg); }
+}
+@keyframes ss-puff {
+  0%, 46% { opacity: 0; transform: scale(0.4); }
+  49% { opacity: 1; transform: scale(1); }
+  58%, 100% { opacity: 0; transform: scale(1.6); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .season-mascot { animation: none; }
+  .season-mascot,
+  .ss-arm,
+  .ss-body,
+  .ss-bx,
+  .ss-by,
+  .ss-puff,
+  html[data-season='winter'] .season-cap {
+    animation: none;
+  }
 }

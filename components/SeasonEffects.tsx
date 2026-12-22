@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { resolveSeasonTheme, type SeasonMode, type SeasonTheme } from '@/lib/site-config';
 
@@ -244,6 +245,84 @@ const MASCOTS: Record<SeasonTheme, () => JSX.Element> = {
   chuseok: FullMoon,
 };
 
+/* ── 배너 안 장면 ─────────────────────────────────────────
+ * 메인 배너 오른쪽 아래에 들어가는 움직이는 그림입니다. (MainBanner 의 #season-scene-slot)
+ * 움직임은 app/globals.css 의 .ss-* 가 맡습니다. 그림 파일(GIF)이 아니라 코드로 그린 것이라
+ * 선명하고 가볍고, 색·크기를 바로 고칠 수 있습니다.
+ * ★ 명절 장면을 만들 때 — 아래 SCENES 에 테마 이름으로 하나 더 넣으면 됩니다.
+ */
+
+/** 눈사람 한 명. late 면 2초 늦게 던지고 2초 늦게 맞습니다. */
+function FightSnowman({ late }: { late?: boolean }) {
+  const lateClass = late ? ' ss-late' : '';
+  return (
+    // 맞는 쪽은 상대가 던진 박자에 흔들려야 하므로 몸통은 던지는 팔과 반대 박자입니다.
+    <g className={`ss-part ss-body${late ? '' : ' ss-late'}`}>
+      <circle cx="40" cy="68" r="24" fill="#fff" stroke="#B9C6D6" strokeWidth="1.5" />
+      <circle cx="40" cy="34" r="16" fill="#fff" stroke="#B9C6D6" strokeWidth="1.5" />
+      <rect x="27" y="4" width="26" height="15" rx="2" fill="#14141A" />
+      <rect x="21" y="17" width="38" height="4" rx="2" fill="#14141A" />
+      <rect x="27" y="13" width="26" height="4" fill={late ? '#2F5D46' : '#6A2E3C'} />
+      <circle cx="36" cy="31" r="1.8" fill="#14141A" />
+      <circle cx="48" cy="31" r="1.8" fill="#14141A" />
+      <path d="M43 35l12 3-12 2z" fill="#E08A3C" />
+      <path d="M36 41q7 5 13 0" fill="none" stroke="#14141A" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M25 46q15 8 30 0l1 6q-16 8-32 0z" fill={late ? '#2F5D46' : '#6A2E3C'} />
+      <path d="M30 51l-4 16 7 1 2-15z" fill={late ? '#2F5D46' : '#6A2E3C'} />
+      <circle cx="42" cy="62" r="2" fill="#14141A" />
+      <circle cx="42" cy="72" r="2" fill="#14141A" />
+      {/* 뒤쪽 팔 */}
+      <path d="M17 62L5 52M9 55l-5 0M10 56l1-6" stroke="#7A5A3C" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+      {/* 던지는 팔 — 어깨(왼쪽 아래)를 축으로 돕니다 */}
+      <g className={`ss-part ss-arm${lateClass}`}>
+        <path d="M63 62l12-12M71 54l5 1M70 55l0-6" stroke="#7A5A3C" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+      </g>
+      {/* 맞았을 때 튀는 눈 */}
+      <g className={`ss-part ss-puff${late ? '' : ' ss-late'}`}>
+        <circle cx="52" cy="54" r="3" fill="#fff" />
+        <circle cx="60" cy="48" r="2" fill="#fff" />
+        <circle cx="58" cy="60" r="2.2" fill="#fff" />
+        <circle cx="48" cy="46" r="1.6" fill="#fff" />
+      </g>
+    </g>
+  );
+}
+
+function SnowballFight() {
+  return (
+    <svg viewBox="0 0 320 112" className="block h-auto w-full">
+      {/* 눈밭 */}
+      <path d="M0 112V98q40-10 80-4t80 0 80-4 80 6v16z" fill="#fff" />
+      <path d="M0 112V102q40-8 80-3t80 0 80-3 80 4v12z" fill="#EEF3F8" />
+      {/* 왼쪽 눈사람 */}
+      <g transform="translate(18 12) scale(0.9)">
+        <FightSnowman />
+      </g>
+      {/* 오른쪽 눈사람 (거울처럼 뒤집어 마주 봅니다) */}
+      <g transform="translate(302 12) scale(-0.9 0.9)">
+        <FightSnowman late />
+      </g>
+      {/* 왼쪽 → 오른쪽 눈덩이 */}
+      <g className="ss-bx">
+        <g className="ss-by">
+          <circle cx="86" cy="56" r="4.5" fill="#fff" stroke="#B9C6D6" strokeWidth="1" />
+        </g>
+      </g>
+      {/* 오른쪽 → 왼쪽 눈덩이 (2초 늦게) */}
+      <g className="ss-bx ss-bx--rev ss-late">
+        <g className="ss-by ss-late">
+          <circle cx="234" cy="56" r="4.5" fill="#fff" stroke="#B9C6D6" strokeWidth="1" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+/** 테마별 배너 장면. 없는 테마는 구석 장식 그림을 그 자리에 세웁니다. */
+const SCENES: Partial<Record<SeasonTheme, () => JSX.Element>> = {
+  winter: SnowballFight,
+};
+
 /** 결제·주문서 화면에는 장식을 그리지 않습니다. */
 const QUIET_PATHS = ['/checkout', '/payment', '/order'];
 
@@ -275,23 +354,47 @@ export default function SeasonEffects({ mode }: { mode: SeasonMode }) {
     return startParticles(canvas, THEMES[theme]);
   }, [theme]);
 
+  // 메인 배너 안의 장면 자리. 화면을 옮길 때마다 다시 찾습니다.
+  const [slot, setSlot] = useState<Element | null>(null);
+  useEffect(() => {
+    if (!theme) {
+      setSlot(null);
+      return;
+    }
+    const find = () => setSlot(document.getElementById('season-scene-slot'));
+    find();
+    const timer = window.setTimeout(find, 600); // 화면 전환 직후 배너가 늦게 붙는 경우
+    return () => window.clearTimeout(timer);
+  }, [theme, pathname]);
+
   if (!theme) return null;
 
   const Mascot = MASCOTS[theme];
-  const isHome = pathname === '/';
+  const Scene = SCENES[theme];
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-      {/* 본문 왼쪽 여백 안에 들어가는 크기입니다. 크게 하면 글자를 가립니다. */}
-      {/* 휴대폰에서는 메인에서만 — 좁은 화면의 상품·장바구니를 가리지 않게 */}
-      <div
-        className={`season-mascot absolute bottom-2 left-0.5 w-11 md:bottom-4 md:left-1 md:block md:w-[50px] 2xl:left-6 2xl:w-20 ${
-          isHome ? '' : 'hidden'
-        }`}
-      >
-        <Mascot />
-      </div>
+      {slot
+        ? createPortal(
+            // 배너 오른쪽 아래. 이미지를 조금 가리더라도 잘 보이는 자리에 둡니다.
+            <div className="absolute bottom-0 right-[3%] w-[46%] max-w-[190px] md:right-[4%] md:w-[34%] md:max-w-[440px]">
+              {Scene ? (
+                <Scene />
+              ) : (
+                <div className="season-mascot ml-auto w-[45%]">
+                  <Mascot />
+                </div>
+              )}
+            </div>,
+            slot
+          )
+        : (
+          /* 배너가 없는 화면에서는 왼쪽 아래 여백에 작게 세웁니다. (휴대폰은 생략) */
+          <div className="season-mascot absolute bottom-4 left-1 hidden w-[50px] md:block 2xl:left-6 2xl:w-20">
+            <Mascot />
+          </div>
+        )}
     </div>
   );
 }

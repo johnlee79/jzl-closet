@@ -107,6 +107,12 @@ export default function MainBanner({
 
       {/* 겨울 테마일 때만 배너 위 테두리에 눈이 쌓입니다 (globals.css .season-cap) */}
       <span aria-hidden="true" className="season-cap season-cap--inside" />
+      {/* 시즌 장면이 들어오는 자리 (눈사람 눈싸움 등). components/SeasonEffects.tsx 가 채웁니다. */}
+      <div
+        id="season-scene-slot"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[2]"
+      />
 
       {slideable ? (
         <>
