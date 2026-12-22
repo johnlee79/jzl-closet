@@ -1039,8 +1039,8 @@ html[data-season='winter'] .season-cap--top {
 }
 /* ── 겨울 수채 그림 위를 오가는 눈덩이 (5초 주기) ── */
 .season-scene-wide {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%);
-  mask-image: linear-gradient(to right, transparent 0, #000 14%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%);
+  mask-image: linear-gradient(to right, transparent 0, #000 4%);
 }
 .wc-bx { opacity: 0; animation: wc-bx 5s linear infinite; }
 .wc-by { animation: wc-by 5s infinite; }
@@ -1058,6 +1058,78 @@ html[data-season='winter'] .season-cap--top {
 }
 @media (prefers-reduced-motion: reduce) {
   .wc-bx, .wc-by { animation: none; }
+}
+
+/* ── 수채 그림의 부드러운 움직임 (components/SeasonScenes.tsx) ──
+ * 바닥을 축으로 아주 조금 기울였다 폅니다. 바닥은 그대로, 위로 갈수록 더 흔들립니다.
+ * 좌우의 속도와 폭을 다르게 해서 기계처럼 보이지 않게 합니다.
+ */
+.art-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.art-wind-a { animation: art-wind-a 9s ease-in-out infinite; }
+.art-wind-b { animation: art-wind-b 11.5s ease-in-out infinite; }
+@keyframes art-wind-a {
+  0%, 100% { transform: skewX(0deg); }
+  18% { transform: skewX(0.7deg); }
+  37% { transform: skewX(-0.25deg); }
+  58% { transform: skewX(0.95deg); }
+  79% { transform: skewX(-0.5deg); }
+}
+@keyframes art-wind-b {
+  0%, 100% { transform: skewX(-0.2deg); }
+  23% { transform: skewX(-0.9deg); }
+  44% { transform: skewX(0.35deg); }
+  66% { transform: skewX(-0.6deg); }
+  85% { transform: skewX(0.55deg); }
+}
+/* 눈싸움: 던지기 직전에 젖혔다가 내밀고, 맞으면 밀려납니다. 눈덩이(wc-*)와 같은 5초 박자 */
+.art-throw-l { animation: art-throw-l 5s ease-in-out infinite; }
+.art-throw-r { animation: art-throw-r 5s ease-in-out infinite; }
+@keyframes art-throw-l {
+  0% { transform: skewX(0.2deg); }
+  6% { transform: skewX(1.7deg); }
+  10% { transform: skewX(-2.1deg); }
+  20% { transform: skewX(0.1deg); }
+  50% { transform: skewX(0.5deg); }
+  88% { transform: skewX(0.1deg); }
+  91% { transform: skewX(1.5deg); }
+  96% { transform: skewX(-0.3deg); }
+  100% { transform: skewX(0.2deg); }
+}
+@keyframes art-throw-r {
+  0% { transform: skewX(-0.2deg); }
+  38% { transform: skewX(-0.3deg); }
+  41% { transform: skewX(-1.5deg); }
+  46% { transform: skewX(0.3deg); }
+  52% { transform: skewX(-0.1deg); }
+  56% { transform: skewX(-1.7deg); }
+  60% { transform: skewX(2.1deg); }
+  70% { transform: skewX(-0.1deg); }
+  100% { transform: skewX(-0.2deg); }
+}
+.art-glow {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  mix-blend-mode: screen;
+  animation: art-glow 3.4s ease-in-out infinite;
+}
+.art-late { animation-delay: -1.3s; animation-duration: 4.1s; }
+@keyframes art-glow {
+  0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
+  30% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.06); }
+  55% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.97); }
+  78% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-half, .art-glow { animation: none; }
 }
 
 /* ── 테마 장면 공용 움직임 (components/SeasonScenes.tsx) ── */

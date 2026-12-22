@@ -9,7 +9,7 @@ import {
   type SeasonMode,
   type SeasonTheme,
 } from '@/lib/site-config';
-import { MASCOTS, SCENES, SCENE_BOX, TOPPERS } from '@/components/SeasonScenes';
+import { SCENES, SCENE_BOX, TOPPERS } from '@/components/SeasonScenes';
 
 /**
  * 시즌 테마 장식 (2026-12-22)
@@ -328,7 +328,6 @@ export default function SeasonEffects({ mode }: { mode: SeasonMode }) {
 
   if (!theme) return null;
 
-  const Mascot = MASCOTS[theme];
   const Scene = SCENES[theme];
   const Topper = TOPPERS[theme];
 
@@ -345,25 +344,13 @@ export default function SeasonEffects({ mode }: { mode: SeasonMode }) {
                   <Topper />
                 </div>
               ) : null}
-              <div
-                className={
-                  SCENE_BOX[theme] ??
-                  'absolute bottom-0 right-[3%] w-[42%] max-w-[170px] md:right-[4%] md:w-[28%] md:max-w-[360px]'
-                }
-              >
+              <div className={SCENE_BOX}>
                 <Scene />
               </div>
             </>,
             slot
           )
-        : Mascot
-          ? (
-            /* 배너가 없는 화면에서는 왼쪽 아래 여백에 작게 세웁니다. (휴대폰은 생략) */
-            <div className="season-mascot absolute bottom-4 left-1 hidden w-[50px] md:block 2xl:left-6 2xl:w-20">
-              <Mascot />
-            </div>
-          )
-          : null}
+        : null}
     </div>
   );
 }
