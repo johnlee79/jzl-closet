@@ -270,12 +270,12 @@ function startParticles(canvas: HTMLCanvasElement, spec: ThemeSpec): () => void 
 }
 
 /**
- * 테마별 배경 음악 (순서대로 이어서, 끝나면 처음부터). 없는 테마는 음악이 없습니다.
+ * 테마별 배경 음악 (순서대로 한 번씩 틀고 멈춥니다). 없는 테마는 음악이 없습니다.
  * 겨울: 신나는 곡 먼저 → 고요한 곡 (2026-12-22 johnlee)
  * ★ 음원은 상업적 이용이 허용된 것만. 지금 파일은 저작권이 끝난 옛 캐롤을 직접 합성한 오르골 연주입니다.
  */
 const MUSIC: Partial<Record<SeasonTheme, string[]>> = {
-  winter: ['/season/music/carol-bright.mp3?v=2', '/season/music/carol-calm.mp3'],
+  winter: ['/season/music/carol-bright.mp3?v=3', '/season/music/carol-calm.mp3?v=3'],
 };
 
 /** 결제·주문서 화면에는 장식을 그리지 않습니다. */

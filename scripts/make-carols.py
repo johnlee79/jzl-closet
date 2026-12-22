@@ -59,7 +59,7 @@ def reverb(x, seconds=2.2, mix=0.22, seed=3):
     return x / (np.max(np.abs(x)) + 1e-9) * (1 - mix) + wet * mix
 
 
-def finish(mono, path, fade_in=1.5, fade_out=3.5, peak=0.7):
+def finish(mono, path, fade_in=1.5, fade_out=3.5, peak=0.32):
     left = reverb(mono, seed=3)
     right = reverb(mono, seed=11)
     st = np.stack([left, right], axis=1)

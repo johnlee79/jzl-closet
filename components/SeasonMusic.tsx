@@ -9,17 +9,24 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  *   그래서 첫 터치·클릭·키 입력에 맞춰 시작합니다. (이건 우리가 풀 수 없는 브라우저 규칙입니다)
  *
  * ★ 지키는 것
- *   - 아주 작게(볼륨 22%) 시작하고 2.5초에 걸쳐 서서히 커집니다. 갑자기 크게 나오지 않습니다.
- *   - 왼쪽 아래 ♪ 버튼으로 언제든 끌 수 있습니다. 한 번 끈 손님에게는 다음에 와도 다시 틀지 않습니다.
+ *   - 서서히 커지며 시작합니다. 갑자기 크게 나오지 않습니다.
+ *   - 곡을 순서대로 한 번씩만 틀고 멈춥니다. 끝없이 반복하면 손님이 불편합니다. (2026-12-22 johnlee)
+ *     같은 방문 중에는 다시 저절로 틀지 않습니다. (버튼으로는 언제든 다시 들을 수 있음)
+ *   - 왼쪽 아래 「♪ 음악 끄기」 버튼은 화면에 고정돼 스크롤해도 따라옵니다.
+ *     한 번 끈 손님에게는 다음에 와도 다시 틀지 않습니다.
  *   - 다른 탭으로 가면 멈추고, 돌아오면 이어서 나옵니다.
  *   - 결제·주문 화면에서는 나오지 않습니다 (SeasonEffects 가 그 화면에서는 이 컴포넌트를 그리지 않음).
+ *
+ * ★ 음량 — 아이폰은 사이트가 음량을 조절하지 못하게 막습니다(항상 100%).
+ *   그래서 음원 파일 자체를 작은 소리로 만들어 두고, 다른 기기에서는 여기 VOLUME 으로 맞춥니다.
  *
  * ★ 음원 — public/season/music/ 의 파일은 저작권이 끝난 옛 캐롤을 오르골 소리로 직접 합성한 것입니다.
  *   남의 녹음을 쓰지 않았습니다. 다른 음원으로 바꿀 때는 상업적 이용이 허용된 것만 넣으세요.
  */
 
 const OFF_KEY = 'jzl-season-music';
-const VOLUME = 0.22;
+const DONE_KEY = 'jzl-season-music-done';
+const VOLUME = 0.48;
 const FADE_MS = 2500;
 
 export default function SeasonMusic({ tracks }: { tracks: string[] }) {
@@ -69,14 +76,26 @@ export default function SeasonMusic({ tracks }: { tracks: string[] }) {
     setReady(true);
 
     const onEnded = () => {
-      indexRef.current = (indexRef.current + 1) % tracks.length;
-      void play(true);
+      if (indexRef.current + 1 < tracks.length) {
+        indexRef.current += 1;
+        void play(true);
+        return;
+      }
+      // 마지막 곡까지 끝났으면 멈춥니다. 이번 방문 중에는 다시 저절로 틀지 않습니다.
+      indexRef.current = 0;
+      wantRef.current = false;
+      setPlaying(false);
+      try {
+        window.sessionStorage.setItem(DONE_KEY, '1');
+      } catch {}
     };
     audio.addEventListener('ended', onEnded);
 
     let off = false;
     try {
-      off = window.localStorage.getItem(OFF_KEY) === 'off';
+      off =
+        window.localStorage.getItem(OFF_KEY) === 'off' ||
+        window.sessionStorage.getItem(DONE_KEY) === '1';
     } catch {}
 
     const events = ['pointerdown', 'keydown', 'touchend'] as const;
@@ -125,12 +144,15 @@ export default function SeasonMusic({ tracks }: { tracks: string[] }) {
       try {
         window.localStorage.removeItem(OFF_KEY);
       } catch {}
-      void play(false);
+      // 끝까지 들은 뒤 다시 켜면 처음 곡부터
+      void play(!audio.src || audio.ended);
     }
   };
 
   if (!ready) return null;
 
+  // 화면에 고정된 버튼 — 스크롤해도 왼쪽 아래에 그대로 있습니다.
+  // 나오는 중에는 글씨가 있는 알약 모양으로 눈에 띄게, 꺼져 있을 때는 작은 동그라미로.
   return (
     <button
       type="button"
@@ -139,7 +161,11 @@ export default function SeasonMusic({ tracks }: { tracks: string[] }) {
       aria-label={playing ? '배경 음악 끄기' : '배경 음악 켜기'}
       aria-pressed={playing}
       title={playing ? '배경 음악 끄기' : '배경 음악 켜기'}
-      className="fixed bottom-4 left-4 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-stone bg-paper/90 text-ink shadow-sm backdrop-blur transition hover:bg-paper md:bottom-6 md:left-6"
+      className={`fixed bottom-4 left-4 z-40 flex h-11 items-center justify-center gap-2 rounded-full border shadow-md transition md:bottom-6 md:left-6 ${
+        playing
+          ? 'border-ink bg-ink px-4 text-paper hover:opacity-90'
+          : 'w-11 border-stone bg-paper/95 text-ink backdrop-blur hover:bg-paper'
+      }`}
     >
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
         <path d="M9 18V5l11-2v13" />
@@ -147,6 +173,7 @@ export default function SeasonMusic({ tracks }: { tracks: string[] }) {
         <circle cx="17.5" cy="16" r="2.5" />
         {playing ? null : <path d="M3 3l18 18" />}
       </svg>
+      {playing ? <span className="whitespace-nowrap text-[14px] font-medium">음악 끄기</span> : null}
     </button>
   );
 }
