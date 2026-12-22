@@ -1037,6 +1037,24 @@ html[data-season='winter'] .season-cap--top {
   49% { opacity: 1; transform: scale(1); }
   58%, 100% { opacity: 0; transform: scale(1.6); }
 }
+/* ── 배경 음악 버튼 — 채팅 버튼(.chat-fab) 바로 왼쪽에 나란히 ──
+ * ★ 아래 숫자는 .chat-fab 과 맞물려 있습니다. 채팅 버튼의 자리·크기를 고치면 여기도 같이 고쳐야 합니다.
+ *   bottom : 채팅 버튼과 같은 식 (구매 바가 뜨면 같이 올라감)
+ *   right  : 채팅 버튼의 오른쪽 여백 + 버튼 폭(3.5rem) + 간격(0.75rem)
+ *   z-30   : 채팅 버튼과 같음. 팝업(z-40)이 떠 있을 때 그 위로 올라오지 않습니다.
+ */
+.season-music-fab {
+  position: fixed;
+  z-index: 30;
+  right: calc(1.25rem + 3.5rem + 0.75rem);
+  bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px) + var(--buy-bar-h, 0px));
+}
+@media (min-width: 768px) {
+  .season-music-fab {
+    right: calc(2rem + 3.5rem + 0.75rem);
+  }
+}
+
 /* ── 겨울 수채 그림 위를 오가는 눈덩이 (5초 주기) ── */
 .season-scene-wide {
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%);

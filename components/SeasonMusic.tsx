@@ -12,7 +12,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  *   - 서서히 커지며 시작합니다. 갑자기 크게 나오지 않습니다.
  *   - 곡을 순서대로 한 번씩만 틀고 멈춥니다. 끝없이 반복하면 손님이 불편합니다. (2026-12-22 johnlee)
  *     같은 방문 중에는 다시 저절로 틀지 않습니다. (버튼으로는 언제든 다시 들을 수 있음)
- *   - 왼쪽 아래 「♪ 음악 끄기」 버튼은 화면에 고정돼 스크롤해도 따라옵니다.
+ *   - 「♪ 음악 끄기」 버튼은 오른쪽 아래 채팅 버튼 옆에 고정돼 스크롤해도 따라옵니다.
  *     한 번 끈 손님에게는 다음에 와도 다시 틀지 않습니다.
  *   - 다른 탭으로 가면 멈추고, 돌아오면 이어서 나옵니다.
  *   - 결제·주문 화면에서는 나오지 않습니다 (SeasonEffects 가 그 화면에서는 이 컴포넌트를 그리지 않음).
@@ -151,7 +151,8 @@ export default function SeasonMusic({ tracks }: { tracks: string[] }) {
 
   if (!ready) return null;
 
-  // 화면에 고정된 버튼 — 스크롤해도 왼쪽 아래에 그대로 있습니다.
+  // 화면에 고정된 버튼 — 오른쪽 아래 채팅 버튼 바로 왼쪽에 나란히 둡니다. 스크롤해도 그대로 있습니다.
+  // (자리는 app/globals.css 의 .season-music-fab — 채팅 버튼 .chat-fab 과 높이를 맞춰 둠)
   // 나오는 중에는 글씨가 있는 알약 모양으로 눈에 띄게, 꺼져 있을 때는 작은 동그라미로.
   return (
     <button
@@ -161,10 +162,10 @@ export default function SeasonMusic({ tracks }: { tracks: string[] }) {
       aria-label={playing ? '배경 음악 끄기' : '배경 음악 켜기'}
       aria-pressed={playing}
       title={playing ? '배경 음악 끄기' : '배경 음악 켜기'}
-      className={`fixed bottom-4 left-4 z-40 flex h-11 items-center justify-center gap-2 rounded-full border shadow-md transition md:bottom-6 md:left-6 ${
+      className={`season-music-fab flex h-14 items-center justify-center gap-2 rounded-full border shadow-md transition ${
         playing
-          ? 'border-ink bg-ink px-4 text-paper hover:opacity-90'
-          : 'w-11 border-stone bg-paper/95 text-ink backdrop-blur hover:bg-paper'
+          ? 'border-ink bg-ink px-5 text-paper hover:opacity-90'
+          : 'w-14 border-stone bg-paper/95 text-ink backdrop-blur hover:bg-paper'
       }`}
     >
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
