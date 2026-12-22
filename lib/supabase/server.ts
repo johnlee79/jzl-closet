@@ -9,6 +9,67 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
  */
 let cached: SupabaseClient | null = null;
 
+/* ------------------------------------------------------------------
+ * 「JWT issued at future」 한 번 다시 시도 — 지우지 마세요 (2026-12-22)
+ * ------------------------------------------------------------------
+ * Vercel 오류 기록(최근 7일)의 대부분이 Supabase 의
+ *   401  "JWT issued at future"  (출입증 발급 시간이 미래로 찍힘)
+ * 이었습니다. 상품 74건 · 팝업 76건 · 설정 20여 건.
+ * Supabase 쪽 서버끼리 시계가 1~2초 어긋날 때 생기는 일이라 우리가 고칠 수 없고,
+ * 잠깐 쉬고 다시 보내면 통과합니다.
+ *
+ * 그래서 이 경우에만 1초 쉬고 딱 한 번 다시 보냅니다.
+ *   - DB 조회·저장(/rest/v1/)만. 파일 업로드(storage)는 다시 보낼 수 없어서 제외
+ *   - 보낼 내용이 글자(또는 없음)일 때만
+ *   - 다른 오류는 지금처럼 바로 실패
+ * DB 는 이 오류일 때 아무것도 실행하지 않고 거절하므로, 저장 요청을 다시 보내도
+ * 두 번 저장되지 않습니다.
+ */
+const JWT_SKEW_RETRY_MS = 1000;
+
+function urlOf(input: RequestInfo | URL): string {
+  if (typeof input === 'string') return input;
+  if (input instanceof URL) return input.href;
+  return input.url;
+}
+
+async function isJwtIssuedAtFuture(res: Response): Promise<boolean> {
+  if (res.status !== 401) return false;
+  try {
+    const text = await res.clone().text();
+    return /issued at future/i.test(text);
+  } catch {
+    return false;
+  }
+}
+
+/** base 로 보내고, 「JWT issued at future」 이면 1초 뒤 한 번 더 보냅니다. */
+export function withJwtSkewRetry(base: typeof fetch): typeof fetch {
+  return async (input, init) => {
+    const res = await base(input, init);
+    const url = urlOf(input as RequestInfo | URL);
+    const body = init?.body;
+    const inputIsPlainUrl = typeof input === 'string' || input instanceof URL;
+    const canResend =
+      url.includes('/rest/v1/') &&
+      inputIsPlainUrl &&
+      (body === undefined || body === null || typeof body === 'string');
+    if (!canResend || !(await isJwtIssuedAtFuture(res))) return res;
+
+    let path = url;
+    try {
+      path = new URL(url).pathname;
+    } catch {}
+    console.warn(`[supabase] JWT 시계 차이로 재시도 ${init?.method ?? 'GET'} ${path}`);
+    await new Promise((r) => setTimeout(r, JWT_SKEW_RETRY_MS));
+    const retried = await base(input, init);
+    if (await isJwtIssuedAtFuture(retried)) {
+      console.warn(`[supabase] JWT 시계 차이 — 재시도도 실패 ${path}`);
+    }
+    return retried;
+  };
+}
+
 /** 환경변수가 없으면 null 을 돌려줍니다. (빌드가 죽지 않게) */
 export function getSupabaseAdmin(): SupabaseClient | null {
   if (cached) return cached;
@@ -19,6 +80,8 @@ export function getSupabaseAdmin(): SupabaseClient | null {
 
   cached = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
+    // ★ 전역 fetch 를 그때그때 불러 씁니다 (Next 의 캐시 옵션은 그대로 전달)
+    global: { fetch: withJwtSkewRetry((input, init) => fetch(input, init)) },
   });
   return cached;
 }
@@ -98,7 +161,7 @@ export function getSupabaseAdminFresh(): SupabaseClient | null {
        * ★ 여기가 못입니다. 이 클라이언트가 내보내는 모든 조회에
        *   cache: 'no-store' 를 붙입니다. 저장된 답을 쓰지도, 만들지도 않습니다.
        */
-      fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+      fetch: withJwtSkewRetry((input, init) => fetch(input, { ...init, cache: 'no-store' })),
     },
   });
   return cachedFresh;
