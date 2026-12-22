@@ -1052,6 +1052,8 @@ html[data-season='winter'] .season-cap--top {
 @media (min-width: 768px) {
   .season-music-fab {
     right: calc(2rem + 3.5rem + 0.75rem);
+    /* PC 에서는 채팅 버튼이 5.75rem 에 있습니다 (.chat-fab 의 min-width:768px 규칙) */
+    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
