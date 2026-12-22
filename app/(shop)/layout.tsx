@@ -7,6 +7,7 @@ import MemberSync from '@/components/MemberSync';
 import PaymentReturnWatch from '@/components/PaymentReturnWatch';
 import PointPopup from '@/components/PointPopup';
 import PopupLayer from '@/components/PopupLayer';
+import SeasonEffects from '@/components/SeasonEffects';
 import ReferralCapture from '@/components/ReferralCapture';
 import ChatWidget from '@/components/ChatWidget';
 import ScrollToTop from '@/components/ScrollToTop';
@@ -21,6 +22,7 @@ import {
   getCachedPoints,
   getCachedShipping,
   getCachedSns,
+  getCachedDesign,
   getCachedStore,
   getEscrowNotice,
 } from '@/lib/settings';
@@ -51,6 +53,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     event,
     points,
     sns,
+    design,
   ] = await Promise.all([
     getTaxonomy(),
     getCachedStore(),
@@ -63,6 +66,8 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     getCachedEvent(),
     getCachedPoints(),
     getCachedSns(),
+    // 시즌 테마(눈·꽃잎 등) 설정
+    getCachedDesign(),
   ]);
 
   /*
@@ -183,6 +188,8 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           */}
           <ChatWidget />
           {/* 팝업 — 노출 화면(메인만/전체) 판단은 컴포넌트가 주소를 보고 합니다. */}
+          {/* 시즌 테마 장식 — 관리자 > 디자인 관리 > 시즌 테마. 결제 화면에는 안 나옵니다. */}
+          <SeasonEffects mode={design.season} />
           <PopupLayer popups={popups} />
           {/* 보유 포인트 안내. 공지 팝업이 떠 있으면 이번에는 뜨지 않습니다. */}
           <PointPopup />

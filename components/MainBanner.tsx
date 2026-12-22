@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { Banner } from '@/lib/site-config';
-import SnowFall from '@/components/SnowFall';
 
 /**
  * 메인 배너 슬라이드.
@@ -106,8 +105,8 @@ export default function MainBanner({
         );
       })}
 
-      {/* 겨울 시즌(12~2월)에만 배너 위로 눈이 은은하게 내립니다. 클릭은 막지 않습니다. */}
-      <SnowFall />
+      {/* 겨울 테마일 때만 배너 위 테두리에 눈이 쌓입니다 (globals.css .season-cap) */}
+      <span aria-hidden="true" className="season-cap season-cap--inside" />
 
       {slideable ? (
         <>

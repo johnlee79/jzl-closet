@@ -24,6 +24,8 @@ import {
   DEFAULT_SNS,
   DEFAULT_STORE,
   MAX_BANNERS,
+  SEASON_MODES,
+  type SeasonMode,
   OG_IMAGE_HEIGHT,
   OG_IMAGE_WIDTH,
   SNS_ITEMS,
@@ -543,6 +545,10 @@ export function normalizeDesign(value: unknown): DesignSettings {
     sections,
     // 예전에 저장된 design 설정에는 이 값이 없습니다. 없으면 빈 문자열(= 자동 생성 사용).
     ogImageUrl: optionalText(raw.ogImageUrl, '').trim(),
+    // 시즌 테마. 저장된 적이 없거나 모르는 값이면 'auto'
+    season: SEASON_MODES.some((item) => item.key === raw.season)
+      ? (raw.season as SeasonMode)
+      : 'auto',
   };
 }
 

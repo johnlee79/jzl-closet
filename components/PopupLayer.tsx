@@ -80,12 +80,27 @@ export default function PopupLayer({ popups }: { popups: Popup[] }) {
           const body = (
             <>
               {popup.imageUrl ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={popup.imageUrl}
-                  alt={popup.title}
-                  className="block h-auto w-full"
-                />
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={popup.imageUrl}
+                    alt={popup.title}
+                    className="block h-auto w-full"
+                  />
+                  {/*
+                    ★ 이미지와 내용을 함께 넣으면 이미지 아래에 글이 나옵니다. (2026-12-22)
+                      예전에는 이미지가 있으면 내용을 숨겼습니다. 「세일 중」 같은 문구를
+                      이미지에 박지 않고 관리자에서 바로 고칠 수 있게 하려는 것입니다.
+                  */}
+                  {popup.content ? (
+                    <div
+                      className="detail-body px-5 py-4 text-center text-[16px] leading-[1.8] text-ink"
+                      dangerouslySetInnerHTML={{
+                        __html: sanitizeRichText(popup.content),
+                      }}
+                    />
+                  ) : null}
+                </>
               ) : (
                 <div className="p-6">
                   <p className="font-serif text-[19px] leading-snug text-ink">
@@ -108,11 +123,13 @@ export default function PopupLayer({ popups }: { popups: Popup[] }) {
             <div
               key={popup.id}
               // ★ 모바일: 가로 90%, 가운데. 데스크탑: 설정한 폭과 위치.
-              className={`pointer-events-auto w-[90%] max-w-full border border-stone bg-paper md:w-auto ${
+              className={`pointer-events-auto relative mt-3 w-[90%] max-w-full border border-stone bg-paper md:w-auto ${
                 POSITION_CLASS[popup.position] ?? 'md:mx-auto'
               }`}
               style={{ ['--popup-width' as string]: `${popup.width}px` }}
             >
+              {/* 겨울 테마일 때만 팝업 위에 눈이 쌓입니다 (globals.css .season-cap) */}
+              <span aria-hidden="true" className="season-cap season-cap--top" />
               <div className="md:w-[var(--popup-width)]">
                 {popup.linkUrl ? (
                   <Link

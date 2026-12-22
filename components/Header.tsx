@@ -252,6 +252,8 @@ export default function Header({
           </nav>
         </div>
       ) : null}
+      {/* 겨울 테마일 때만 헤더 아래 테두리에 눈이 걸립니다 (globals.css .season-cap) */}
+      <span aria-hidden="true" className="season-cap season-cap--hang" />
     </header>
   );
 }

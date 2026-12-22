@@ -47,6 +47,7 @@ import {
   type EventSettings,
   type HeroButtonsSettings,
   type MainSections,
+  type SeasonMode,
   type PaymentSettings,
   type PointSettings,
   type ReviewSettings,
@@ -442,6 +443,24 @@ export async function saveDesignAction(input: DesignSettings): Promise<ActionRes
     return { ok: true, data: undefined };
   } catch (error) {
     return fail(error, '배너를 저장하지 못했습니다.');
+  }
+}
+
+/**
+ * 시즌 테마만 따로 저장합니다. 배너·섹션은 건드리지 않습니다.
+ */
+export async function saveSeasonAction(season: SeasonMode): Promise<ActionResult> {
+  if (!(await isAdmin())) return { ok: false, error: '로그인이 필요합니다.' };
+
+  try {
+    const current = normalizeDesign(await readSettingForUpdate(DESIGN_KEY)); // 읽기 실패면 저장 안 함
+    await writeSetting(DESIGN_KEY, normalizeDesign({ ...current, season }));
+    revalidateTag(SETTINGS_TAG);
+    revalidatePath('/');
+    revalidatePath('/admin/design');
+    return { ok: true, data: undefined };
+  } catch (error) {
+    return fail(error, '시즌 테마를 저장하지 못했습니다.');
   }
 }
 

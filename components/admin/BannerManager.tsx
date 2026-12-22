@@ -69,6 +69,7 @@ export default function BannerManager({ initial }: { initial: DesignSettings }) 
         interval,
         sections: initial.sections,
         ogImageUrl: initial.ogImageUrl,
+        season: initial.season,
       });
       if (!result.ok) {
         setMessage({ tone: 'error', text: result.error });

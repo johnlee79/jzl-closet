@@ -99,11 +99,11 @@ function PopupForm({
         </div>
 
         <div className="md:col-span-2">
-          <span className="admin-label">내용 (이미지가 없을 때 보여 줍니다)</span>
+          <span className="admin-label">내용 (이미지가 있으면 이미지 아래에, 없으면 글만 나옵니다)</span>
           <RichTextEditor
             value={draft.content}
             onChange={(html) => set('content', html)}
-            placeholder="이미지 없이 글로만 띄울 때 씁니다."
+            placeholder="예) 겨울 세일 중 — 최대 50% 할인"
           />
         </div>
 
@@ -246,7 +246,18 @@ function PopupForm({
             >
               {draft.imageUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={draft.imageUrl} alt="" className="block h-auto w-full" />
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={draft.imageUrl} alt="" className="block h-auto w-full" />
+                  {draft.content ? (
+                    <div
+                      className="px-5 py-4 text-center text-[16px] leading-relaxed text-slate-800"
+                      dangerouslySetInnerHTML={{
+                        __html: sanitizeRichText(draft.content),
+                      }}
+                    />
+                  ) : null}
+                </>
               ) : (
                 <div className="p-5">
                   <p className="text-[18px] font-medium text-slate-900">

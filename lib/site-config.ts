@@ -344,7 +344,38 @@ export type DesignSettings = {
    *   씁니다. 이 값은 내세울 이미지가 없는 페이지에만 쓰입니다.
    */
   ogImageUrl: string;
+  /** 시즌 테마 (눈·꽃잎·낙엽 같은 화면 장식). 예전 설정에는 없고, 없으면 'auto' 입니다. */
+  season: SeasonMode;
 };
+
+/* ── 시즌 테마 (2026-12-22) ────────────────────────────────
+ * 화면 전체에 계절 장식을 얹습니다. 관리자 > 디자인 관리 > 시즌 테마 에서 고릅니다.
+ *   auto    : 한국시간 12~2월에만 겨울 테마, 나머지 달은 꺼짐
+ *   off     : 끔
+ *   winter  : 겨울·크리스마스 (눈, 눈사람, 테두리에 쌓인 눈)
+ *   seollal : 설날 (매화 꽃잎, 복주머니)
+ *   chuseok : 추석 (단풍·은행잎, 보름달)
+ * ★ 테마를 더 만들 때는 여기 목록과 components/SeasonEffects.tsx 의 THEMES 에 한 벌씩 넣습니다.
+ */
+export const SEASON_MODES = [
+  { key: 'auto', label: '자동', note: '12월~2월에는 겨울 테마가 저절로 켜지고, 3월부터는 꺼집니다.' },
+  { key: 'off', label: '끄기', note: '장식을 모두 끕니다.' },
+  { key: 'winter', label: '겨울 · 크리스마스', note: '눈이 내리고, 눈사람과 테두리에 쌓인 눈이 나옵니다.' },
+  { key: 'seollal', label: '설날', note: '매화 꽃잎이 흩날리고 복주머니가 나옵니다.' },
+  { key: 'chuseok', label: '추석', note: '단풍·은행잎이 떨어지고 보름달이 나옵니다.' },
+] as const;
+export type SeasonMode = (typeof SEASON_MODES)[number]['key'];
+export type SeasonTheme = 'winter' | 'seollal' | 'chuseok';
+
+/** 지금 실제로 보여 줄 테마. 없으면 null */
+export function resolveSeasonTheme(mode: SeasonMode, now: Date = new Date()): SeasonTheme | null {
+  if (mode === 'off') return null;
+  if (mode !== 'auto') return mode;
+  const month = Number(
+    new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'numeric' }).format(now)
+  );
+  return month === 12 || month <= 2 ? 'winter' : null;
+}
 
 /** 공유 미리보기 권장 크기 — 카카오톡·페이스북·트위터가 모두 이 비율을 씁니다. */
 export const OG_IMAGE_SIZE = '1200 × 630';
@@ -368,6 +399,7 @@ export const DEFAULT_DESIGN: DesignSettings = {
   interval: DEFAULT_BANNER_INTERVAL,
   sections: DEFAULT_MAIN_SECTIONS,
   ogImageUrl: '',
+  season: 'auto',
 };
 
 export function emptyBanner(id: string): Banner {

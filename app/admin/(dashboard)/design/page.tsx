@@ -5,6 +5,7 @@ import CopyManager from '@/components/admin/CopyManager';
 import HeroButtonsForm from '@/components/admin/HeroButtonsForm';
 import MainSectionsForm from '@/components/admin/MainSectionsForm';
 import OgImageForm from '@/components/admin/OgImageForm';
+import SeasonThemeForm from '@/components/admin/SeasonThemeForm';
 import {
   getAboutPageSettings,
   getCopySettings,
@@ -20,6 +21,7 @@ export const metadata = { title: '디자인 관리' };
 const TABS = [
   { key: 'banner', label: '메인 배너' },
   { key: 'sections', label: '메인 섹션 노출' },
+  { key: 'season', label: '시즌 테마' },
   { key: 'copy', label: '사이트 문구' },
   { key: 'share', label: '공유 미리보기' },
 ] as const;
@@ -77,6 +79,7 @@ export default async function AdminDesignPage({
 
       <div className="mt-5">
         {tab === 'banner' ? <BannerManager initial={design} /> : null}
+        {tab === 'season' ? <SeasonThemeForm initial={design.season} /> : null}
         {tab === 'share' ? (
           <>
             <p className="mb-4 text-[15px] leading-relaxed text-slate-600">
