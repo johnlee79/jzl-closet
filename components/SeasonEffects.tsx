@@ -340,8 +340,8 @@ export default function SeasonEffects({ mode }: { mode: SeasonMode }) {
             // 배너 오른쪽 아래. 이미지를 조금 가리더라도 잘 보이는 자리에 둡니다.
             <>
               {Topper ? (
-                // 배너 위쪽 오른편에 매다는 장식
-                <div className="absolute right-[6%] top-0 w-[30%] max-w-[120px] md:right-[9%] md:w-[16%] md:max-w-[210px]">
+                // 배너 위쪽 왼편에 매다는 장식. 오른편은 모델 얼굴이 오는 자리라 가리면 안 됩니다.
+                <div className="absolute left-[4%] top-0 w-[26%] max-w-[100px] md:left-[2%] md:w-[13%] md:max-w-[170px]">
                   <Topper />
                 </div>
               ) : null}
