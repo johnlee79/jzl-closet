@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import OptionSelector from '@/components/OptionSelector';
 import KakaoChatButton from '@/components/KakaoChatButton';
+import RestockAlert from '@/components/RestockAlert';
 import SignupPointBadge from '@/components/SignupPointBadge';
 import { useMember } from '@/lib/member';
 import { useSite } from '@/components/SiteProvider';
@@ -255,6 +256,8 @@ export default function AddToCartButton({ product }: { product: Product }) {
             품절
           </button>
         </div>
+        {/* 재입고 알림 (2026-12-23) — 설정에서 켰을 때만 나옵니다. */}
+        <RestockAlert product={product} />
         {buyBar}
       </div>
     );
@@ -394,6 +397,9 @@ export default function AddToCartButton({ product }: { product: Product }) {
           <SignupPointBadge />
         </div>
       ) : null}
+
+      {/* 재입고 알림 (2026-12-23) — 품절 옵션이 있고, 설정에서 켰을 때만 나옵니다. */}
+      <RestockAlert product={product} />
 
       {added ? (
         <p className="mt-4 text-[16px] leading-relaxed text-ink">

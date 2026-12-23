@@ -215,3 +215,31 @@ export function sanitizeRichText(html: string): string {
 export function isHtmlBody(body: string): boolean {
   return /<[a-zA-Z][^>]*>/.test(body);
 }
+
+/* ── 재입고 알림 (2026-12-23) ─────────────────────────────── */
+
+export type RestockTarget = {
+  /** '' 이면 상품 통째로 (옵션 없는 상품) */
+  key: string;
+  label: string;
+};
+
+/**
+ * 이 상품에서 지금 재입고 알림을 신청할 수 있는 대상(= 품절인 것)들.
+ * ★ 서버(신청 검증)와 브라우저(선택 목록)가 같은 규칙을 쓰도록 여기 한 곳에 둡니다.
+ */
+export function restockTargets(
+  product: Pick<Product, 'isSoldOut' | 'optionGroups' | 'optionCombinations'>
+): RestockTarget[] {
+  if (product.optionCombinations.length === 0) {
+    return product.isSoldOut ? [{ key: '', label: '이 상품' }] : [];
+  }
+  const allOut =
+    product.isSoldOut || !product.optionCombinations.some(isCombinationAvailable);
+  return product.optionCombinations
+    .filter((combination) => allOut || !isCombinationAvailable(combination))
+    .map((combination) => ({
+      key: combination.key,
+      label: combination.key.split(COMBINATION_SEPARATOR).join(' / '),
+    }));
+}

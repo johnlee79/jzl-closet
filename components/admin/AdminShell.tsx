@@ -221,6 +221,7 @@ const MENU: Group[] = [
       { href: '/admin/design', label: '디자인 관리' },
       { href: '/admin/notices', label: '공지 관리' },
       { href: '/admin/popups', label: '팝업 관리' },
+      { href: '/admin/restock', label: '재입고 알림' },
       { href: '/admin/settings?tab=reward', label: '포인트', exact: true, tab: 'reward' },
       { href: '/admin/settings', label: '설정', exact: true },
     ],

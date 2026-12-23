@@ -102,6 +102,8 @@ export const IMPORT_KEY = 'import';
 export const REFERRAL_KEY = 'referral';
 /* ── 3-G ─────────────────────────────────────────────────── */
 export const SNS_KEY = 'sns';
+/** 재입고 알림 (2026-12-23) — 손님 화면의 신청 버튼을 켜고 끄는 스위치 */
+export const RESTOCK_KEY = 'restock';
 
 /** 테이블이 아직 없을 때 PostgREST 가 돌려주는 코드들 */
 const MISSING_TABLE_CODES = new Set(['42P01', 'PGRST205', 'PGRST202']);
@@ -1045,3 +1047,25 @@ export async function getEscrowNotice(): Promise<{
     linkUrl: payment.escrowLinkUrl,
   };
 }
+
+/* ── 재입고 알림 (2026-12-23) ─────────────────────────────── */
+
+export type RestockSettings = {
+  /** 손님 화면에 「재입고 알림 받기」를 보일지. 기본은 꺼짐입니다. */
+  enabled: boolean;
+};
+
+/**
+ * ★ 기본값이 「꺼짐」입니다. 알림톡 발송이 연결되기 전에 신청부터 받으면
+ *   재입고가 돼도 알림이 나가지 않아 손님과의 약속을 어기게 됩니다.
+ */
+export function normalizeRestock(value: unknown): RestockSettings {
+  if (!value || typeof value !== 'object') return { enabled: false };
+  return { enabled: (value as Record<string, unknown>).enabled === true };
+}
+
+export async function getRestockSettings(): Promise<RestockSettings> {
+  return normalizeRestock(await readSetting(RESTOCK_KEY));
+}
+
+export const getCachedRestock = cachedSetting(RESTOCK_KEY, 'restock', normalizeRestock);
