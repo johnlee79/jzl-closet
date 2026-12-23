@@ -1058,9 +1058,17 @@ html[data-season='winter'] .season-cap--top {
 }
 
 /* ── 겨울 수채 그림 위를 오가는 눈덩이 (5초 주기) ── */
-.season-scene-wide {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%);
-  mask-image: linear-gradient(to right, transparent 0, #000 4%);
+@media (min-width: 768px) {
+  .season-scene-wide {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%);
+    mask-image: linear-gradient(to right, transparent 0, #000 4%);
+  }
+}
+/* 휴대폰: 장면이 배너 맨 아래에 깔리므로, 시즌 테마 동안에는 배너 글씨를 그 위로 올립니다. */
+@media (max-width: 767px) {
+  html[data-season] .banner-copy {
+    padding-bottom: 4.5rem;
+  }
 }
 .wc-bx { opacity: 0; animation: wc-bx 5s linear infinite; }
 .wc-by { animation: wc-by 5s infinite; }

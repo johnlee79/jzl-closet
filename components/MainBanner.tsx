@@ -62,14 +62,18 @@ export default function MainBanner({
 
             {banner.title || banner.subtitle || banner.buttonText ? (
               <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/45 via-black/10 to-transparent">
-                <div className="shell pb-10 md:pb-16">
+                <div className="banner-copy shell pb-10 md:pb-16">
                   {banner.subtitle ? (
                     <p className="text-[14px] tracking-[0.22em] text-white/85">
                       {banner.subtitle}
                     </p>
                   ) : null}
                   {banner.title ? (
-                    <p className="mt-2 font-serif text-[26px] leading-snug text-white md:text-[36px]">
+                    <p
+                      className="mt-2 font-serif text-[26px] leading-snug text-white md:text-[36px]"
+                      // 한글은 낱말 단위로 줄을 바꿉니다. (「우아한 선 / 물」처럼 끊기지 않게)
+                      style={{ wordBreak: 'keep-all' }}
+                    >
                       {banner.title}
                     </p>
                   ) : null}

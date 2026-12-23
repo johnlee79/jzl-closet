@@ -167,10 +167,11 @@ export const SCENES: Record<SeasonTheme, () => JSX.Element> = {
 
 /**
  * 장면이 놓이는 자리와 크기.
- * PC 에서는 배너 오른쪽 62%, 휴대폰에서는 넓혀서 오른쪽 소재만 보이게 합니다.
- * (왼쪽 아래는 배너 글씨 자리라 비웁니다. 왼쪽 끝은 서서히 사라집니다.)
+ * PC 에서는 배너 오른쪽 58% (왼쪽 아래는 배너 글씨 자리. 왼쪽 끝은 서서히 사라짐).
+ * 휴대폰에서는 배너 폭 그대로 맨 아래에 작게 깔고, 배너 글씨를 그 위로 올립니다.
+ *   (globals.css 의 .banner-copy — 넓게 깔았더니 눈사람이 버튼 글씨를 가렸음. 2026-12-23 휴대폰 화면 점검)
  */
-export const SCENE_BOX = 'season-scene-wide absolute bottom-0 right-0 w-[150%] md:w-[58%]';
+export const SCENE_BOX = 'season-scene-wide absolute bottom-0 right-0 w-full md:w-[58%]';
 
 /* ── 배너 위쪽에 매다는 장식 ───────────────────────────────── */
 

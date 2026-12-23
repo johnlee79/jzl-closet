@@ -288,6 +288,7 @@ export default function SeasonEffects({ mode }: { mode: SeasonMode }) {
   const [theme, setTheme] = useState<SeasonTheme | null>(null);
 
   const quiet = QUIET_PATHS.some((path) => pathname?.startsWith(path));
+  const onProductDetail = Boolean(pathname?.startsWith('/products/'));
 
   useEffect(() => {
     if (quiet) {
@@ -320,8 +321,11 @@ export default function SeasonEffects({ mode }: { mode: SeasonMode }) {
     const canvas = canvasRef.current;
     if (!theme || !canvas) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // 상품 상세 화면에서는 떨어지는 것을 그리지 않습니다.
+    // 눈송이가 옷 사진 위에 얹히면 옷에 묻은 흠처럼 보입니다. (2026-12-23 휴대폰 화면 점검)
+    if (onProductDetail) return;
     return startParticles(canvas, THEMES[theme]);
-  }, [theme]);
+  }, [theme, onProductDetail]);
 
   // 메인 배너 안의 장면 자리. 화면을 옮길 때마다 다시 찾습니다.
   const [slot, setSlot] = useState<Element | null>(null);
