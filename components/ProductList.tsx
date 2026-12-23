@@ -241,8 +241,10 @@ export default function ProductList({
             ))}
           </ul>
 
-          <div className="flex items-center gap-4">
-            <span className="text-[14px] tracking-[0.14em] text-muted">
+          {/* 휴대폰에서는 「N개 상품」을 한 줄, 정렬 3개를 그 아래 한 줄로 둡니다.
+              한 줄에 다 넣으면 「신상품 / 순」처럼 글자가 두 줄로 꺾였습니다. (2026-12-23 휴대폰 화면 점검) */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="w-full whitespace-nowrap text-[14px] tracking-[0.14em] text-muted md:w-auto">
               {visible.length}개 상품
             </span>
             {sortOptions.map((option) => (
@@ -251,7 +253,7 @@ export default function ProductList({
                 type="button"
                 onClick={() => apply({ sort: option.key })}
                 aria-pressed={sort === option.key}
-                className={`tap-target text-[16px] tracking-[0.1em] transition-colors duration-200 ${
+                className={`tap-target whitespace-nowrap text-[16px] tracking-[0.1em] transition-colors duration-200 ${
                   sort === option.key ? 'text-ink' : 'text-muted hover:text-ink'
                 }`}
               >
